@@ -2,11 +2,10 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Code2, Database, Layers, Brain,
-  Clock, Target, Play, CheckCircle2,
-  Trophy, Zap, Star, Users,
-} from 'lucide-react';
+import { Code2, Database, Layers, Brain, Target, Play, CheckCircle2 } from 'lucide-react';
+
+/** The server asks five questions for every role (server/src/routes/interview.js). */
+const QUESTIONS_PER_INTERVIEW = 5;
 
 interface Role {
   id: string;
@@ -15,12 +14,8 @@ interface Role {
   description: string;
   challenge: string;
   difficulty: string;
-  difficultyStyle: React.CSSProperties;
+  difficultyColor: string;
   topics: string[];
-  duration: string;
-  questions: number;
-  popularity: number;
-  students: string;
 }
 
 interface RoleSelectionProps {
@@ -35,12 +30,8 @@ const roles: Role[] = [
     description: 'React, TypeScript, Modern CSS',
     challenge: 'Build beautiful, responsive user interfaces',
     difficulty: 'Intermediate',
-    difficultyStyle: { background: 'rgba(251,191,36,0.08)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' },
+    difficultyColor: '#fbbf24',
     topics: ['React Hooks', 'State Management', 'CSS Grid', 'Performance'],
-    duration: '20',
-    questions: 5,
-    popularity: 95,
-    students: '12.3k',
   },
   {
     id: 'backend',
@@ -49,12 +40,8 @@ const roles: Role[] = [
     description: 'Node.js, APIs, System Design',
     challenge: 'Design scalable server architectures',
     difficulty: 'Advanced',
-    difficultyStyle: { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.2)' },
+    difficultyColor: '#f87171',
     topics: ['RESTful APIs', 'Database Design', 'Authentication', 'Microservices'],
-    duration: '25',
-    questions: 6,
-    popularity: 88,
-    students: '8.7k',
   },
   {
     id: 'fullstack',
@@ -63,12 +50,8 @@ const roles: Role[] = [
     description: 'End-to-end Development',
     challenge: 'Master the complete development stack',
     difficulty: 'Expert',
-    difficultyStyle: { background: 'rgba(248,113,113,0.1)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.25)' },
+    difficultyColor: '#f87171',
     topics: ['System Architecture', 'DevOps', 'Testing', 'Performance'],
-    duration: '30',
-    questions: 8,
-    popularity: 92,
-    students: '15.1k',
   },
   {
     id: 'dsa',
@@ -77,12 +60,8 @@ const roles: Role[] = [
     description: 'Problem Solving Excellence',
     challenge: 'Master algorithmic thinking & coding interviews',
     difficulty: 'Expert',
-    difficultyStyle: { background: 'rgba(248,113,113,0.1)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.25)' },
+    difficultyColor: '#f87171',
     topics: ['Arrays', 'Linked Lists', 'Trees', 'Graphs'],
-    duration: '35',
-    questions: 4,
-    popularity: 97,
-    students: '20.5k',
   },
 ];
 
@@ -127,24 +106,13 @@ export default function RoleSelection({ onRoleSelect }: RoleSelectionProps) {
                   {/* Icon + Title */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-3">
-                      <div
-                        className="p-3 rounded-xl"
-                        style={{ background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)' }}
-                      >
-                        <role.icon className="h-6 w-6" style={{ color: 'var(--accent)' }} />
-                      </div>
+                      <role.icon className="h-6 w-6 flex-shrink-0" style={{ color: 'var(--text-secondary)' }} />
                       <div>
                         <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>{role.name}</h3>
                         <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{role.description}</p>
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
-                      <span className="px-2 py-0.5 rounded text-xs font-medium" style={role.difficultyStyle}>{role.difficulty}</span>
-                      <div className="flex items-center gap-1">
-                        <Star className="h-3.5 w-3.5" style={{ color: '#fbbf24', fill: '#fbbf24' }} />
-                        <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{role.popularity}%</span>
-                      </div>
-                    </div>
+                    <span className="text-xs font-medium" style={{ color: role.difficultyColor }}>{role.difficulty}</span>
                   </div>
 
                   <p className="text-sm mb-4" style={{ color: 'var(--text-secondary)' }}>{role.challenge}</p>
@@ -164,19 +132,9 @@ export default function RoleSelection({ onRoleSelect }: RoleSelectionProps) {
 
                   {/* Footer */}
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
-                        <Target className="h-3.5 w-3.5" />
-                        <span className="text-xs">{role.questions} Q&apos;s</span>
-                      </div>
-                      <div className="flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
-                        <Clock className="h-3.5 w-3.5" />
-                        <span className="text-xs">{role.duration} min</span>
-                      </div>
-                      <div className="flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
-                        <Users className="h-3.5 w-3.5" />
-                        <span className="text-xs">{role.students}</span>
-                      </div>
+                    <div className="flex items-center gap-1.5" style={{ color: 'var(--text-secondary)' }}>
+                      <Target className="h-3.5 w-3.5" />
+                      <span className="text-xs">{QUESTIONS_PER_INTERVIEW} questions</span>
                     </div>
                     <button
                       onClick={() => handleRoleSelect(role.id)}
@@ -211,31 +169,14 @@ export default function RoleSelection({ onRoleSelect }: RoleSelectionProps) {
             ))}
           </div>
 
-          {/* Footer bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}
-            className="text-center mt-12"
+          {/* How it works */}
+          <motion.p
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}
+            className="text-sm text-center mt-12"
+            style={{ color: 'var(--text-secondary)' }}
           >
-            <div
-              className="inline-flex items-center gap-6 rounded-xl px-6 py-3"
-              style={{ background: 'var(--bg-elevated)', border: '0.5px solid var(--border)' }}
-            >
-              <div className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                <Zap className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                <span className="text-sm">AI-Powered</span>
-              </div>
-              <div className="w-px h-4" style={{ background: 'var(--border)' }} />
-              <div className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                <Target className="h-4 w-4" style={{ color: 'var(--success)' }} />
-                <span className="text-sm">Real-time Feedback</span>
-              </div>
-              <div className="w-px h-4" style={{ background: 'var(--border)' }} />
-              <div className="flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
-                <Trophy className="h-4 w-4" style={{ color: '#fbbf24' }} />
-                <span className="text-sm">Personalized Coaching</span>
-              </div>
-            </div>
-          </motion.div>
+            Answer each question in your own words. The AI interviewer scores every answer and tells you what to improve.
+          </motion.p>
         </motion.div>
       </div>
     </div>

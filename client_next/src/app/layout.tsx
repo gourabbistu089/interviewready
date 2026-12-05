@@ -1,29 +1,10 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, DM_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import AppInitializer from './AppInitializer';
 import Header from '@/components/layout/Header';
 import { Toaster } from 'react-hot-toast';
 import ChatbotLoader from '@/components/ChatbotLoader';
-
-const display = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-display',
-});
-
-const sans = DM_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-sans',
-});
-
-const mono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono',
-});
 
 const BASE_URL = 'https://interviewready-xi.vercel.app';
 
@@ -86,14 +67,14 @@ export const metadata: Metadata = {
   alternates: { canonical: BASE_URL },
 };
 
-// Inline script runs before React hydrates — prevents flash of wrong theme/brand.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme'),b=localStorage.getItem('brand');if(t==='light')document.documentElement.setAttribute('data-theme','light');if(b&&b!=='lime')document.documentElement.setAttribute('data-brand',b);}catch(e){}})();`;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap"
+          rel="stylesheet"
+        />
       </head>
       <body className="min-h-screen flex flex-col">
         <Providers>
@@ -106,14 +87,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'var(--bg-surface)',
-                color: 'var(--text-primary)',
-                borderRadius: 'var(--radius-lg)',
-                border: '1px solid var(--border)',
+                background: '#101010',
+                color: '#e2e2e2',
+                borderRadius: '8px',
+                border: '0.5px solid rgba(255,255,255,0.07)',
                 boxShadow: 'none',
               },
-              success: { iconTheme: { primary: '#5fd28a', secondary: 'var(--bg-surface)' } },
-              error:   { iconTheme: { primary: '#ff6b6b', secondary: 'var(--bg-surface)' } },
+              success: { iconTheme: { primary: '#4ade9e', secondary: '#101010' } },
+              error:   { iconTheme: { primary: '#f87171', secondary: '#101010' } },
             }}
           />
         </Providers>

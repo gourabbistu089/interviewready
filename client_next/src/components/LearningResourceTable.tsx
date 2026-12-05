@@ -21,12 +21,12 @@ interface LearningResourceTableProps {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type ResourceContent = any;
 
-const difficultyStyle = (d?: string): React.CSSProperties => {
+const difficultyColor = (d?: string): string => {
   switch (d?.toLowerCase()) {
-    case 'easy':   return { background: 'rgba(74,222,158,0.08)', color: '#4ade9e', border: '0.5px solid rgba(74,222,158,0.2)' };
-    case 'medium': return { background: 'rgba(251,191,36,0.08)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' };
-    case 'hard':   return { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.2)' };
-    default:       return { background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' };
+    case 'easy':   return 'var(--success)';
+    case 'medium': return 'var(--warning)';
+    case 'hard':   return 'var(--danger)';
+    default:       return 'var(--text-secondary)';
   }
 };
 
@@ -69,12 +69,12 @@ export default function LearningResourceTable({
         <div className="max-w-7xl mx-auto">
           <div className="rounded-xl overflow-hidden" style={{ background: 'var(--bg-surface)', border: '0.5px solid var(--border)' }}>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full min-w-[760px]">
                 <thead style={{ background: 'var(--bg-elevated)', borderBottom: '0.5px solid var(--border)' }}>
                   <tr>
                     <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider w-12" style={{ color: 'var(--text-secondary)' }}>Status</th>
                     <th className="text-left p-4 text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Topic</th>
-                    <th className="p-4 text-xs font-semibold uppercase tracking-wider w-20 text-center" style={{ color: 'var(--text-secondary)' }}>YT</th>
+                    <th className="p-4 text-xs font-semibold uppercase tracking-wider w-20 text-center" style={{ color: 'var(--text-secondary)' }}>Video</th>
                     <th className="p-4 text-xs font-semibold uppercase tracking-wider w-20 text-center" style={{ color: 'var(--text-secondary)' }}>Notes</th>
                     <th className="p-4 text-xs font-semibold uppercase tracking-wider w-20 text-center" style={{ color: 'var(--text-secondary)' }}>PDF</th>
                     <th className="p-4 text-xs font-semibold uppercase tracking-wider w-20 text-center" style={{ color: 'var(--text-secondary)' }}>Time</th>
@@ -109,7 +109,7 @@ export default function LearningResourceTable({
                             <div className="flex-1">
                               <div className="flex items-center gap-2 mb-1.5">
                                 <h3 className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>{resource.title}</h3>
-                                <span className="px-2 py-0.5 rounded text-xs font-medium" style={difficultyStyle(resource.difficulty)}>
+                                <span className="text-xs font-medium capitalize" style={{ color: difficultyColor(resource.difficulty) }}>
                                   {resource.difficulty}
                                 </span>
                               </div>
@@ -121,17 +121,17 @@ export default function LearningResourceTable({
                                 ))}
                               </div>
                             </div>
-                            <button
-                              onClick={() => setIsModalOpen(resource.magicNotes ?? null)}
-                              className="p-1.5 rounded-lg transition-colors duration-150"
-                              style={
-                                resource.magicNotes
-                                  ? { background: 'rgba(251,191,36,0.1)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' }
-                                  : { background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' }
-                              }
-                            >
-                              <Sparkles className="h-3.5 w-3.5" />
-                            </button>
+                            {resource.magicNotes && (
+                              <button
+                                onClick={() => setIsModalOpen(resource.magicNotes ?? null)}
+                                title="Quick notes"
+                                aria-label={`Quick notes for ${resource.title}`}
+                                className="p-1.5 rounded-lg transition-colors duration-150"
+                                style={{ background: 'rgba(251,191,36,0.1)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' }}
+                              >
+                                <Sparkles className="h-3.5 w-3.5" />
+                              </button>
+                            )}
                           </div>
                         </td>
 
@@ -164,9 +164,9 @@ export default function LearningResourceTable({
 
                         {/* Time */}
                         <td className="p-4">
-                          <div className="flex items-center justify-center gap-1">
+                          <div className="flex items-center justify-center gap-1 whitespace-nowrap">
                             <Clock className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
-                            <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{(resource as ResourceContent).estimatedTime}</span>
+                            <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{String((resource as ResourceContent).estimatedTime ?? '').replace(/\s*minutes?\b/i, ' min')}</span>
                           </div>
                         </td>
 

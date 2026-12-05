@@ -111,7 +111,7 @@ export default function QuestionModule({ topicIndex, topicId, topic, expandedTop
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-1">
                 <h3 className="text-base font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>{topic.title}</h3>
-                <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' }}>
+                <span className="whitespace-nowrap text-xs px-2 py-0.5 rounded" style={{ background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' }}>
                   {topic.questions.length} problems
                 </span>
               </div>
@@ -153,10 +153,10 @@ export default function QuestionModule({ topicIndex, topicId, topic, expandedTop
             transition={{ duration: 0.25 }}
             style={{ background: 'var(--bg-base)', borderTop: '0.5px solid var(--border)' }}
           >
-            <div className="p-4">
+            <div className="p-4 overflow-x-auto">
               {/* Column headers */}
               <div
-                className="grid grid-cols-12 gap-4 mb-3 px-4 py-2 rounded-lg"
+                className="grid grid-cols-12 gap-4 mb-3 px-4 py-2 rounded-lg min-w-[680px]"
                 style={{ background: 'var(--bg-elevated)', border: '0.5px solid var(--border)' }}
               >
                 <div className="col-span-1 text-center text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>Done</div>
@@ -172,7 +172,7 @@ export default function QuestionModule({ topicIndex, topicId, topic, expandedTop
                   <motion.div
                     key={question._id}
                     initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: qi * 0.04 }}
-                    className="grid grid-cols-12 gap-4 items-center px-4 py-3 rounded-lg transition-colors duration-150"
+                    className="grid grid-cols-12 gap-4 items-center px-4 py-3 rounded-lg transition-colors duration-150 min-w-[680px]"
                     style={{
                       background: 'var(--bg-surface)',
                       border: '0.5px solid var(--border)',
