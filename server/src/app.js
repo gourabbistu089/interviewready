@@ -23,6 +23,7 @@ const chatbotRoutes = require("./routes/chatbot");
 const testRoutes = require("./routes/test");
 
 require("dotenv").config();
+const { connectDB } = require("./config/database");
 
 const app = express();
 
@@ -68,6 +69,20 @@ app.use(compression());
 if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
+
+// Make sure the database is connected before any route runs.
+// On Vercel this file is the entry point, so src/server.js (which also
+// connects) never runs there.
+app.use(async (req, res, next) => {
+  if (req.path === "/api/health") return next();
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    console.error("Database connection failed:", err.message);
+    res.status(503).json({ success: false, message: "Database unavailable" });
+  }
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
