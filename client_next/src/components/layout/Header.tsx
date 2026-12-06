@@ -96,6 +96,8 @@ export default function Header() {
                       onClick={() => {
                         dispatch(logout());
                         setIsUserMenuOpen(false);
+                        // Full page load drops pages cached while logged in.
+                        window.location.assign('/login');
                       }}
                       className="flex items-center w-full px-4 py-2 text-sm transition-colors duration-150"
                       style={{ color: 'var(--danger)' }}

@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Brain, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import Button from '@/components/ui/Button';
@@ -20,7 +19,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading,      setLoading]      = useState(false);
   const dispatch = useDispatch();
-  const router   = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,7 +28,10 @@ export default function LoginPage() {
       if (res.data.success) {
         toast.success('Login successful!');
         dispatch(login(res.data));
-        router.push('/dashboard');
+        // Full page load, not router.push: the router cached the middleware's
+        // "redirect to /login" for /dashboard while logged out (link prefetch),
+        // and router.push would replay it.
+        window.location.assign('/dashboard');
       } else {
         toast.error(res.data.message || 'Login failed. Please try again.');
       }
