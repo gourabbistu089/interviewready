@@ -43,15 +43,15 @@ export default function PracticePage() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg-base)' }}>
-      <div className="flex">
-        {/* Sidebar */}
-        <div className="w-72 min-h-screen flex-shrink-0" style={{ background: 'var(--bg-surface)', borderRight: '0.5px solid var(--border)' }}>
-          <div className="p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
+      <div className="flex flex-col md:flex-row">
+        {/* Sidebar — a horizontal row of topic chips on phones */}
+        <div className="w-full md:w-72 md:min-h-screen flex-shrink-0 border-b md:border-b-0 md:border-r" style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}>
+          <div className="hidden md:block p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
             <h2 className="text-base font-bold mb-1" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>Practice Hub</h2>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Master interview questions across all topics</p>
           </div>
           <div className="p-3">
-            <div className="space-y-1">
+            <div className="flex gap-2 overflow-x-auto md:block md:space-y-1">
               {topics.map((topic) => {
                 const Icon = ICON_MAP[topic.icon ?? ''] ?? BookOpen;
                 const isSelected = selectedTopic?._id === topic._id;
@@ -65,7 +65,7 @@ export default function PracticePage() {
                       setFilteredResources(subs);
                       setSearchTerm('');
                     }}
-                    className="w-full p-3 rounded-lg text-left transition-colors duration-150"
+                    className="flex-shrink-0 w-56 md:w-full p-3 rounded-lg text-left transition-colors duration-150"
                     style={{
                       background: isSelected ? 'var(--accent-dim)' : 'transparent',
                       border: isSelected ? '0.5px solid var(--accent-border)' : '0.5px solid transparent',
@@ -89,7 +89,7 @@ export default function PracticePage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 min-w-0 p-4 md:p-6">
           <div className="mb-5">
             <div className="flex items-center gap-3 mb-2">
               <div className="p-2 rounded-lg" style={{ background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)' }}>

@@ -3,29 +3,25 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import {
-  Brain, TrendingUp, Award, Clock, CheckCircle, ArrowRight, Zap,
-  Activity, FileText, PlayCircle, Code, Users, Lightbulb, Mic, Rocket,
-} from 'lucide-react';
+import { Brain, ArrowRight, FileText, PlayCircle, Code, Users } from 'lucide-react';
 import { useAppSelector, useAppDispatch } from '@/redux/hooks';
 import { updateProfilePicture } from '@/redux/features/authSlice';
 import axios from 'axios';
 import { API_URL } from '@/constants';
 import toast from 'react-hot-toast';
 
-const difficultyStyle = (d?: string): React.CSSProperties => {
-  if (!d) return { background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' };
-  if (['easy', 'beginner'].includes(d))       return { background: 'rgba(74,222,158,0.08)', color: '#4ade9e', border: '0.5px solid rgba(74,222,158,0.2)' };
-  if (['medium', 'intermediate'].includes(d)) return { background: 'rgba(251,191,36,0.08)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' };
-  if (['hard', 'advanced'].includes(d))       return { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.2)' };
-  return { background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' };
+const difficultyColor = (d?: string): string => {
+  if (!d) return 'var(--text-secondary)';
+  if (['easy', 'beginner'].includes(d))       return 'var(--success)';
+  if (['medium', 'intermediate'].includes(d)) return 'var(--warning)';
+  if (['hard', 'advanced'].includes(d))       return 'var(--danger)';
+  return 'var(--text-secondary)';
 };
 
-const statusStyle = (s: string): React.CSSProperties => {
-  if (s === 'completed')  return { background: 'rgba(74,222,158,0.08)', color: '#4ade9e', border: '0.5px solid rgba(74,222,158,0.2)' };
-  if (s === 'published')  return { background: 'var(--accent-dim)', color: 'var(--accent)', border: '0.5px solid var(--accent-border)' };
-  if (s === 'in-progress') return { background: 'rgba(251,191,36,0.08)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' };
-  return { background: 'var(--accent-dim)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' };
+const statusColor = (s: string): string => {
+  if (s === 'completed')   return 'var(--success)';
+  if (s === 'in-progress') return 'var(--warning)';
+  return 'var(--text-secondary)';
 };
 
 export default function DashboardPage() {
@@ -35,24 +31,24 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(false);
 
   const stats = [
-    { title: 'Questions Solved',  value: user?.stats?.questionsCompleted, icon: CheckCircle, description: 'Coding problems solved' },
-    { title: 'Modules Completed', value: user?.stats?.modulesCompleted,   icon: Award,       description: 'Learning modules finished' },
-    { title: 'Mock Interviews',   value: user?.stats?.mockInterviews,     icon: Brain,       description: 'Practice sessions completed' },
-    { title: 'Blogs Written',     value: user?.stats?.blogsWritten,       icon: FileText,    description: 'Articles published' },
+    { title: 'Questions Solved',  value: user?.stats?.questionsCompleted, description: 'Coding problems solved' },
+    { title: 'Modules Completed', value: user?.stats?.modulesCompleted, description: 'Learning modules finished' },
+    { title: 'Mock Interviews',   value: user?.stats?.mockInterviews,     description: 'Practice sessions completed' },
+    { title: 'Blogs Written',     value: user?.stats?.blogsWritten, description: 'Articles published' },
   ];
 
   const recentActivity = [
     { type: 'question', title: user?.activity?.latestQuestion?.title,                    topic: user?.activity?.latestQuestion?.tags?.[0],             status: 'completed', difficulty: user?.activity?.latestQuestion?.difficulty,   icon: Code },
     { type: 'module',   title: user?.activity?.latestSubtopic?.title,                    topic: user?.activity?.latestSubtopic?.tags?.[0],             status: 'completed', difficulty: user?.activity?.latestSubtopic?.difficulty,   icon: PlayCircle },
-    { type: 'mock',     title: user?.activity?.latestInterviewSession?.role ? `Mock Interview: ${user.activity.latestInterviewSession.role}` : undefined, topic: user?.activity?.latestInterviewSession?.role, status: 'completed', difficulty: 'medium', icon: Users },
-    { type: 'blog',     title: user?.activity?.latestBlog?.title,                        topic: user?.activity?.latestBlog?.category,                  status: 'published', difficulty: 'intermediate',                               icon: FileText },
+    { type: 'mock',     title: user?.activity?.latestInterviewSession?.role ? `Mock Interview: ${user.activity.latestInterviewSession.role}` : undefined, topic: user?.activity?.latestInterviewSession?.role, status: 'completed', difficulty: undefined, icon: Users },
+    { type: 'blog',     title: user?.activity?.latestBlog?.title,                        topic: user?.activity?.latestBlog?.category,                  status: 'published', difficulty: undefined,                                    icon: FileText },
   ];
 
   const quickActions = [
-    { title: 'Practice Questions', description: 'Solve curated coding problems',  icon: Code,       href: '/practice',        stats: '2,500+ questions' },
-    { title: 'Mock Interview',     description: 'AI-powered interview practice',   icon: Brain,      href: '/mock-interview',  stats: 'Real-time feedback' },
+    { title: 'Practice Questions', description: 'Solve curated coding problems',  icon: Code,       href: '/practice',        stats: 'DSA and SQL sheets' },
+    { title: 'Mock Interview',     description: 'AI-powered interview practice',   icon: Brain,      href: '/mock-interview',  stats: 'Feedback on every answer' },
     { title: 'Write Blog',         description: 'Share your knowledge',            icon: FileText,   href: '/create-blog',     stats: 'Build your portfolio' },
-    { title: 'Learning Modules',   description: 'Structured learning paths',       icon: PlayCircle, href: '/learning',        stats: '50+ modules' },
+    { title: 'Learning Modules',   description: 'Structured learning paths',       icon: PlayCircle, href: '/learning',        stats: 'OOP, OS, DBMS, Networks' },
   ];
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -114,7 +110,6 @@ export default function DashboardPage() {
         {/* Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {stats.map((stat, index) => {
-            const Icon = stat.icon;
             return (
               <motion.div key={index} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: index * 0.08 }}>
                 <div
@@ -126,9 +121,6 @@ export default function DashboardPage() {
                       <p className="text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>{stat.title}</p>
                       <p className="text-3xl font-bold mb-0.5" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>{stat.value ?? 0}</p>
                       <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{stat.description}</p>
-                    </div>
-                    <div className="p-2 rounded-lg" style={{ background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)' }}>
-                      <Icon className="h-5 w-5" style={{ color: 'var(--accent)' }} />
                     </div>
                   </div>
                 </div>
@@ -142,7 +134,7 @@ export default function DashboardPage() {
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="xl:col-span-2">
             <div className="p-5 rounded-xl" style={{ background: 'var(--bg-surface)', border: '0.5px solid var(--border)' }}>
               <h2 className="text-base font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>
-                <Zap className="h-4 w-4" style={{ color: 'var(--warning)' }} /> Quick Actions
+                Quick Actions
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {quickActions.map((action, index) => {
@@ -156,14 +148,12 @@ export default function DashboardPage() {
                         onMouseLeave={(e) => (e.currentTarget.style.borderColor = 'var(--border)')}
                       >
                         <div className="flex items-center justify-between mb-2">
-                          <div className="p-2 rounded-lg" style={{ background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)' }}>
-                            <Icon className="h-4 w-4" style={{ color: 'var(--accent)' }} />
-                          </div>
+                          <Icon className="h-4 w-4" style={{ color: 'var(--text-secondary)' }} />
                           <ArrowRight className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
                         </div>
                         <h3 className="font-semibold text-sm mb-0.5" style={{ color: 'var(--text-primary)' }}>{action.title}</h3>
                         <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{action.description}</p>
-                        <p className="text-xs mt-1" style={{ color: 'var(--accent)' }}>{action.stats}</p>
+                        <p className="text-xs mt-1" style={{ color: 'var(--text-primary)' }}>{action.stats}</p>
                       </div>
                     </Link>
                   );
@@ -176,7 +166,7 @@ export default function DashboardPage() {
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6 }} className="xl:col-span-3">
             <div className="p-5 rounded-xl" style={{ background: 'var(--bg-surface)', border: '0.5px solid var(--border)' }}>
               <h2 className="text-base font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>
-                <Activity className="h-4 w-4" style={{ color: 'var(--accent)' }} /> Recent Activity
+                Recent Activity
               </h2>
               <div className="space-y-2 max-h-96 overflow-y-auto">
                 {recentActivity.map((activity, index) => {
@@ -193,12 +183,14 @@ export default function DashboardPage() {
                         <div className="flex-1 min-w-0">
                           <h3 className="font-semibold text-sm truncate" style={{ color: 'var(--text-primary)' }}>{activity.title}</h3>
                           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{activity.topic}</p>
-                          <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs" style={difficultyStyle(activity.difficulty)}>
-                            {activity.difficulty}
-                          </span>
+                          {activity.difficulty && (
+                            <span className="inline-block mt-1 text-xs font-medium capitalize" style={{ color: difficultyColor(activity.difficulty) }}>
+                              {activity.difficulty}
+                            </span>
+                          )}
                         </div>
                       </div>
-                      <span className="ml-3 px-2 py-0.5 rounded text-xs font-medium" style={statusStyle(activity.status)}>
+                      <span className="ml-3 text-xs font-medium capitalize" style={{ color: statusColor(activity.status) }}>
                         {activity.status}
                       </span>
                     </div>
@@ -215,14 +207,11 @@ export default function DashboardPage() {
             <h2 className="text-xl font-bold text-center mb-8" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>Get the Most Out of InterviewReady</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 max-w-5xl mx-auto">
               {[
-                { icon: Lightbulb, title: 'Smart Learning Paths',   desc: 'Follow structured roadmaps tailored for DSA, System Design, and Core CS subjects.' },
-                { icon: Rocket,    title: 'Daily Practice Booster', desc: 'Strengthen your skills with daily curated problems and flash quizzes.' },
-                { icon: Mic,       title: 'Mock Interview Arena',   desc: 'Practice with AI-powered mock interviews and get actionable feedback.' },
-              ].map(({ icon: Icon, title, desc }, i) => (
+                { title: 'Learn the basics',     desc: 'Go through Core CS module by module: OOP, Operating Systems, DBMS and Computer Networks.' },
+                { title: 'Quiz yourself',        desc: 'Generate a quick AI quiz on any learning module to check what actually stuck.' },
+                { title: 'Rehearse out loud',    desc: 'Run a mock interview for your role and read the feedback on each answer.' },
+              ].map(({ title, desc }, i) => (
                 <div key={i} className="rounded-lg p-5" style={{ background: 'var(--bg-elevated)', border: '0.5px solid var(--border)' }}>
-                  <div className="p-2 inline-flex rounded-lg mb-3" style={{ background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)' }}>
-                    <Icon className="w-4 h-4" style={{ color: 'var(--accent)' }} />
-                  </div>
                   <h4 className="font-semibold text-sm mb-1" style={{ color: 'var(--text-primary)' }}>{title}</h4>
                   <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{desc}</p>
                 </div>

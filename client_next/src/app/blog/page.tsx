@@ -4,8 +4,8 @@ import React, { useRef, useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import {
-  Search, BookOpen, Clock, TrendingUp, Eye, MessageCircle,
-  Bookmark, Loader2, ChevronDown,
+  Search, BookOpen, Clock, Eye, MessageCircle,
+  Loader2, ChevronDown,
 } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
@@ -94,7 +94,7 @@ export default function BlogPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="mb-8">
           <h1 className="text-3xl font-bold mb-2" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>Interview Insights Blog</h1>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Expert advice, industry insights, and career guidance from top professionals</p>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>Guides on DSA, system design and web development, written for interview prep</p>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }} className="mb-6">
@@ -132,12 +132,10 @@ export default function BlogPage() {
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}>
           <div className="flex items-center justify-between mb-5">
             <h2 className="text-base font-bold flex items-center gap-2" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>
-              <BookOpen className="h-4 w-4" style={{ color: 'var(--accent)' }} />
               {selectedCategory === 'all' ? 'Latest Articles' : `${categories.find((c) => c.id === selectedCategory)?.name} Articles`}
             </h2>
             <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
-              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{filteredArticles.length} articles found</span>
+              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{filteredArticles.length} {filteredArticles.length === 1 ? 'article' : 'articles'}</span>
             </div>
           </div>
 
@@ -153,9 +151,12 @@ export default function BlogPage() {
                       >
                         {article.category}
                       </span>
-                      <button style={{ color: 'var(--text-secondary)' }}><Bookmark className="h-4 w-4" /></button>
                     </div>
-                    <h3 className="text-sm font-bold mb-2 line-clamp-2" style={{ color: 'var(--text-primary)' }}>{article.title}</h3>
+                    <h3 className="text-sm font-bold mb-2 line-clamp-2">
+                      <button onClick={() => handleReadMore(article)} className="text-left hover:underline underline-offset-2" style={{ color: 'var(--text-primary)' }}>
+                        {article.title}
+                      </button>
+                    </h3>
                     <p className="text-xs mb-3 leading-relaxed line-clamp-3" style={{ color: 'var(--text-secondary)' }}>{article.excerpt}</p>
                     <div className="flex flex-wrap gap-1 mb-3">
                       {article.tags.slice(0, 2).map((tag, i) => (

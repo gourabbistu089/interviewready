@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   Copy, Check, Heart, ChevronRight, ChevronDown,
-  Target, Zap, Brain, Code2, Loader2, PlayCircle,
+  Code2, Loader2, PlayCircle,
 } from 'lucide-react';
 import { API_URL } from '@/constants';
 import { useRouter } from 'next/navigation';
@@ -44,20 +44,14 @@ const LANGUAGES: Language[] = [
 ];
 
 function DifficultyBadge({ difficulty }: { difficulty: string }) {
-  const styles: Record<string, React.CSSProperties> = {
-    beginner:     { background: 'rgba(74,222,158,0.08)', color: '#4ade9e', border: '0.5px solid rgba(74,222,158,0.2)' },
-    intermediate: { background: 'rgba(251,191,36,0.08)', color: '#fbbf24', border: '0.5px solid rgba(251,191,36,0.2)' },
-    advanced:     { background: 'rgba(248,113,113,0.08)', color: '#f87171', border: '0.5px solid rgba(248,113,113,0.2)' },
-  };
-  const icons: Record<string, React.ReactNode> = {
-    beginner:     <Target className="w-3 h-3" />,
-    intermediate: <Zap className="w-3 h-3" />,
-    advanced:     <Brain className="w-3 h-3" />,
+  const colors: Record<string, string> = {
+    beginner:     'var(--success)',
+    intermediate: 'var(--warning)',
+    advanced:     'var(--danger)',
   };
   const key = difficulty?.toLowerCase() ?? 'beginner';
   return (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium" style={styles[key] ?? styles.beginner}>
-      {icons[key]}
+    <span className="text-xs font-medium" style={{ color: colors[key] ?? 'var(--text-secondary)' }}>
       {difficulty?.charAt(0).toUpperCase() + difficulty?.slice(1)}
     </span>
   );
@@ -121,21 +115,21 @@ export default function CheatsheetPage() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg-base)' }}>
-      <div className="flex min-h-[calc(100vh-64px)]">
-        {/* Language Sidebar */}
-        <div className="w-64 flex-shrink-0 sticky top-16 h-[calc(100vh-64px)] overflow-y-auto" style={{ background: 'var(--bg-surface)', borderRight: '0.5px solid var(--border)' }}>
-          <div className="p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
+      <div className="flex flex-col md:flex-row md:min-h-[calc(100vh-64px)]">
+        {/* Language Sidebar — a horizontal row on phones */}
+        <div className="w-full md:w-64 flex-shrink-0 md:sticky md:top-16 md:h-[calc(100vh-64px)] md:overflow-y-auto border-b md:border-b-0 md:border-r" style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}>
+          <div className="hidden md:block p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
             <h2 className="text-base font-bold flex items-center gap-2" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>
               <Code2 className="w-4 h-4" style={{ color: 'var(--accent)' }} />Cheatsheets
             </h2>
-            <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Choose your interview focus</p>
+            <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Pick a language or library</p>
           </div>
-          <div className="p-3 space-y-1">
+          <div className="p-3 flex gap-2 overflow-x-auto md:block md:space-y-1">
             {LANGUAGES.map((lang) => (
               <button
                 key={lang.id}
                 onClick={() => setSelectedLanguage(lang.id)}
-                className="w-full text-left p-3 rounded-lg transition-colors duration-150 flex items-center justify-between"
+                className="flex-shrink-0 md:w-full text-left p-2 md:p-3 rounded-lg transition-colors duration-150 flex items-center justify-between gap-2"
                 style={
                   selectedLanguage === lang.id
                     ? { background: 'var(--accent-dim)', border: '0.5px solid var(--accent-border)', color: 'var(--text-primary)' }
@@ -155,21 +149,21 @@ export default function CheatsheetPage() {
                   </div>
                   <span className="font-medium text-sm">{lang.name}</span>
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 opacity-40" />
+                <ChevronRight className="hidden md:block w-3.5 h-3.5 opacity-40" />
               </button>
             ))}
           </div>
         </div>
 
         {/* Main Content */}
-        <div className="flex-1 overflow-auto">
+        <div className="flex-1 min-w-0 overflow-auto">
           <div className="min-h-full" style={{ background: 'var(--bg-base)' }}>
             {/* Header */}
-            <div className="p-6" style={{ borderBottom: '0.5px solid var(--border)', background: 'var(--bg-surface)' }}>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+            <div className="p-4 md:p-6" style={{ borderBottom: '0.5px solid var(--border)', background: 'var(--bg-surface)' }}>
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4 min-w-0">
                   <div
-                    className="w-10 h-10 rounded-lg flex items-center justify-center text-sm font-bold"
+                    className="hidden sm:flex w-10 h-10 flex-shrink-0 rounded-lg items-center justify-center text-sm font-bold"
                     style={{ background: 'var(--accent)', color: '#080808' }}
                   >
                     {currentLang?.label}
@@ -192,7 +186,7 @@ export default function CheatsheetPage() {
                   style={{ background: 'var(--accent)', color: '#080808' }}
                 >
                   <PlayCircle size={16} />
-                  Start Mock Interview
+                  Take a quiz
                 </button>
               </div>
             </div>
@@ -241,7 +235,7 @@ export default function CheatsheetPage() {
                           </div>
                           <div className="text-left">
                             <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>{section.title}</h3>
-                            <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{section.items.length} concepts</p>
+                            <p className="text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{section.items.length} {section.items.length === 1 ? 'concept' : 'concepts'}</p>
                           </div>
                         </div>
                         {expandedSections.has(section._id)
@@ -300,7 +294,7 @@ export default function CheatsheetPage() {
                                   </button>
                                   <div className="p-5">
                                     <pre className="text-xs leading-relaxed font-mono overflow-x-auto" style={{ color: '#c9d1d9' }}>
-                                      <code>{item.code}</code>
+                                      <code>{item.code.replace(/^\s*\n/, '').trimEnd()}</code>
                                     </pre>
                                   </div>
                                 </div>

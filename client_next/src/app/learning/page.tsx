@@ -72,15 +72,15 @@ export default function LearningPage() {
 
   return (
     <div className="min-h-screen" style={{ background: 'var(--bg-base)' }}>
-      <div className="flex">
-        {/* Sidebar */}
-        <div className="w-72 min-h-screen flex-shrink-0" style={{ background: 'var(--bg-surface)', borderRight: '0.5px solid var(--border)' }}>
-          <div className="p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
+      <div className="flex flex-col md:flex-row">
+        {/* Sidebar — a horizontal row of topic chips on phones */}
+        <div className="w-full md:w-72 md:min-h-screen flex-shrink-0 border-b md:border-b-0 md:border-r" style={{ background: 'var(--bg-surface)', borderColor: 'var(--border)' }}>
+          <div className="hidden md:block p-5" style={{ borderBottom: '0.5px solid var(--border)' }}>
             <h2 className="text-base font-bold mb-1" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>Learning Topics</h2>
             <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Choose a topic to start learning</p>
           </div>
           <div className="p-3">
-            <div className="space-y-1">
+            <div className="flex gap-2 overflow-x-auto md:block md:space-y-1">
               {topics.map((topic) => {
                 const Icon = ICON_MAP[topic.icon ?? ''] ?? BookOpen;
                 const isSelected = selectedTopic?._id === topic._id;
@@ -88,7 +88,7 @@ export default function LearningPage() {
                   <button
                     key={topic._id}
                     onClick={() => { setSelectedTopic(topic); setSearchTerm(''); }}
-                    className="w-full p-3 rounded-lg text-left transition-colors duration-150"
+                    className="flex-shrink-0 w-56 md:w-full p-3 rounded-lg text-left transition-colors duration-150"
                     style={{
                       background: isSelected ? 'var(--accent-dim)' : 'transparent',
                       border: isSelected ? '0.5px solid var(--accent-border)' : '0.5px solid transparent',
@@ -110,9 +110,9 @@ export default function LearningPage() {
         </div>
 
         {/* Content */}
-        <div className="flex-1 p-6">
+        <div className="flex-1 min-w-0 p-4 md:p-6">
           <div className="mb-6">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h1 className="text-2xl font-bold" style={{ color: '#ffffff', fontFamily: 'Syne, sans-serif' }}>{selectedTopic?.title ?? 'Select a Topic'}</h1>
               {selectedTopic && (
                 <button
@@ -121,7 +121,7 @@ export default function LearningPage() {
                   style={{ background: 'var(--accent)', color: '#080808' }}
                 >
                   <PlayCircle size={16} />
-                  Start Mock Interview
+                  Take a quiz
                 </button>
               )}
             </div>

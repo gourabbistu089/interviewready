@@ -11,6 +11,8 @@
 CLAUDE.md
 .claude/
 
+design_handoff_modern_redesign/
+
 # Playwright MCP logs
 .playwright-mcp/
 

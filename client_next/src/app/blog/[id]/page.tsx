@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Heart, MessageCircle, Share2, Eye, Clock, Calendar,
-  Tag, Send, ThumbsUp, Bookmark, TrendingUp,
+  Tag, Send, TrendingUp,
   ChevronDown, ChevronUp, Trash2, Edit,
 } from 'lucide-react';
 import { API_URL } from '@/constants';
@@ -28,7 +28,6 @@ export default function BlogDetailPage() {
   const [comments,         setComments]         = useState<Comment[]>([]);
   const [newComment,       setNewComment]       = useState('');
   const [showComments,     setShowComments]     = useState(false);
-  const [isBookmarked,     setIsBookmarked]     = useState(false);
   const [showMoreComments, setShowMoreComments] = useState(false);
   const [showModal,        setShowModal]        = useState(false);
   const [deleteLoading,    setDeleteLoading]    = useState(false);
@@ -83,6 +82,18 @@ export default function BlogDetailPage() {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
     } catch { /* non-critical */ }
+  };
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: blog?.title, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success('Link copied');
+      }
+    } catch { /* user closed the share sheet */ }
   };
 
   const handleBlogDelete = async () => {
@@ -197,13 +208,8 @@ export default function BlogDetailPage() {
               <img src={blog.featuredImage} alt={blog.title} className="w-full h-72 md:h-[420px] object-cover" />
               <div className="absolute top-4 right-4 flex gap-2">
                 <button
-                  onClick={() => setIsBookmarked(!isBookmarked)}
-                  className="p-2 rounded-lg transition-colors duration-150"
-                  style={{ background: 'rgba(8,8,8,0.6)', border: '0.5px solid var(--border)', color: isBookmarked ? 'var(--accent)' : 'var(--text-primary)' }}
-                >
-                  <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
-                </button>
-                <button
+                  onClick={handleShare}
+                  aria-label="Share this article"
                   className="p-2 rounded-lg transition-colors duration-150"
                   style={{ background: 'rgba(8,8,8,0.6)', border: '0.5px solid var(--border)', color: 'var(--text-primary)' }}
                 >
@@ -263,6 +269,7 @@ export default function BlogDetailPage() {
                     <MessageCircle className="w-4 h-4" /><span>{comments.length}</span>
                   </button>
                   <button
+                    onClick={handleShare}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors duration-150"
                     style={{ background: 'var(--bg-elevated)', color: 'var(--text-secondary)', border: '0.5px solid var(--border)' }}
                   >
@@ -339,12 +346,6 @@ export default function BlogDetailPage() {
                               <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{formatTime(comment.createdAt)}</span>
                             </div>
                             <p className="text-sm leading-relaxed mb-3" style={{ color: 'var(--text-secondary)' }}>{comment.content}</p>
-                            <div className="flex items-center gap-3">
-                              <button className="flex items-center gap-1 text-xs transition-colors duration-150" style={{ color: 'var(--text-secondary)' }}>
-                                <ThumbsUp className="w-3.5 h-3.5" /><span>{comment.likes}</span>
-                              </button>
-                              <button className="text-xs transition-colors duration-150" style={{ color: 'var(--text-secondary)' }}>Reply</button>
-                            </div>
                           </div>
                         </div>
                       </motion.div>

@@ -9,8 +9,8 @@
   --accent-dim: rgba(226,226,226,0.07);
   --accent-border: rgba(226,226,226,0.18);
   --text-primary: #e2e2e2;
-  --text-secondary: #666666;
-  --text-muted: #282828;
+  --text-secondary: #8f8f8f;
+  --text-muted: #4a4a4a;
   --border: rgba(255,255,255,0.07);
   --danger: #f87171;
   --danger-dim: rgba(248,113,113,0.08);
@@ -55,6 +55,14 @@ input, textarea, select {
   font-family: 'DM Sans', sans-serif !important;
   outline: none !important;
 }
+/* Landing hero mascot: soft float */
+.hero-float { animation: hero-float 6s ease-in-out infinite; will-change: transform; }
+@keyframes hero-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .hero-float { animation: none; } }
+
+/* Inputs with a leading icon (search boxes) keep room for the icon */
+input.pl-9  { padding-left: 2.25rem !important; }
+input.pl-10 { padding-left: 2.5rem !important; }
 input:focus, textarea:focus, select:focus {
   border-color: var(--accent-border) !important;
   box-shadow: 0 0 0 3px rgba(226,226,226,0.06) !important;
@@ -176,6 +184,9 @@ option { background: var(--bg-elevated); color: var(--text-primary); }
 .blog-content code { background: var(--bg-elevated); border: 0.5px solid var(--border); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: var(--accent); }
 .blog-content pre code { background: transparent; border: none; padding: 0; }
 .blog-content img { border-radius: var(--radius-md); max-width: 100%; height: auto; margin: 1rem 0; }
+/* Text pasted from Google Docs / Gemini carries inline dark colours (e.g. rgb(31,31,31)) that vanish on the dark theme. */
+.blog-content [style*="color"], .prose [style*="color"] { color: inherit !important; }
+.blog-content [style*="background"], .prose [style*="background"] { background-color: transparent !important; }
 
 /* ── Prose (article/blog view) ───────────────────────────────────────────── */
 .prose { color: var(--text-secondary); font-size: 15px; line-height: 1.8; }

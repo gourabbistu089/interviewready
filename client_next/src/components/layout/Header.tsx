@@ -31,17 +31,17 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-3">
+          <Link href="/" className="flex items-center space-x-2 sm:space-x-3 min-w-0">
             <div style={{ border: '0.5px solid var(--border)', background: 'var(--bg-elevated)' }} className="p-2 rounded-lg">
               <Brain className="h-5 w-5" style={{ color: 'var(--accent)' }} />
             </div>
-            <span className="text-base font-bold" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>
+            <span className="text-sm sm:text-base font-bold whitespace-nowrap" style={{ color: 'var(--text-primary)', fontFamily: 'Syne, sans-serif' }}>
               InterviewReady
             </span>
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex space-x-1">
+          <nav className="hidden lg:flex space-x-1">
             {navigation.map(({ name, href, icon: Icon }) => (
               <Link
                 key={name}
@@ -110,14 +110,14 @@ export default function Header() {
               <div className="flex items-center space-x-2">
                 <Link
                   href="/login"
-                  className="px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150"
+                  className="hidden sm:inline-block px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 text-sm font-semibold rounded-lg transition-colors duration-150"
+                  className="whitespace-nowrap px-3 sm:px-4 py-2 text-sm font-semibold rounded-lg transition-colors duration-150"
                   style={{ background: 'var(--accent)', color: '#080808' }}
                 >
                   Sign Up
@@ -127,7 +127,7 @@ export default function Header() {
 
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="md:hidden p-2 rounded-lg transition-colors duration-150"
+              className="lg:hidden p-2 rounded-lg transition-colors duration-150"
               style={{ color: 'var(--text-secondary)', background: 'var(--bg-elevated)', border: '0.5px solid var(--border)' }}
             >
               {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -137,7 +137,7 @@ export default function Header() {
 
         {/* Mobile nav */}
         {isMenuOpen && (
-          <div className="md:hidden py-3" style={{ borderTop: '0.5px solid var(--border)' }}>
+          <div className="lg:hidden py-3" style={{ borderTop: '0.5px solid var(--border)' }}>
             <nav className="flex flex-col space-y-1">
               {navigation.map(({ name, href, icon: Icon }) => (
                 <Link
@@ -154,6 +154,16 @@ export default function Header() {
                   <span>{name}</span>
                 </Link>
               ))}
+              {!user && (
+                <Link
+                  href="/login"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="sm:hidden flex items-center px-3 py-2.5 rounded-lg text-sm font-medium"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Login
+                </Link>
+              )}
             </nav>
           </div>
         )}
